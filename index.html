@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Exchange — Perpetual DEX Guide: Trading, APEX Token, StarkEx &amp; How It Works (2026)</title>
+  <meta name="description" content="Complete Apex Exchange guide (2026): how Apex's perpetual futures DEX works on StarkEx, how to trade perpetuals, cross-margin and isolated margin, funding rates, APEX and bAPEX tokens, staking rewards, security model, comparison with dYdX and GMX, and a deep FAQ.">
+  <meta name="author" content="Crypto Finance Experts">
+  <link rel="canonical" href="https://apex-exchange-guide.example.com/">
+  <link rel="icon" type="image/png" href="ap.png">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Apex Exchange — Perpetual DEX Guide: Trading, APEX Token &amp; StarkEx (2026)">
+  <meta property="og:description" content="Practical Apex Exchange guide: perpetual futures trading, cross-margin, funding rates, APEX staking, StarkEx security, and comparison with dYdX and GMX.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <style>
+    :root {
+      --c:    #00D4FF;
+      --c2:   #00B8E0;
+      --c3:   #0099BB;
+      --ca:   #33DDFF;
+      --cb:   #99EEFF;
+
+      --green: #00D97E;
+      --red:   #FF4560;
+      --gold:  #F5A623;
+
+      --ink:   #F0FCFF;
+      --sub:   #99EEFF;
+      --muted: #94A3B8;
+      --dim:   #64748B;
+
+      --bg:    #020C12;
+      --card:  rgba(255,255,255,.028);
+      --line:  rgba(255,255,255,.07);
+      --lc:    rgba(0,212,255,.13);
+
+      --ok:   #00D97E;
+      --warn: #F5A623;
+      --err:  #FF4560;
+
+      --r:  12px;
+      --rl: 18px;
+      --gap: 1.2rem;
+      --sh: 0 8px 32px rgba(0,0,0,.68);
+      --shc: 0 4px 26px rgba(0,212,255,.13);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
+    html { scroll-behavior: smooth }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse 1000px 520px at 0%   0%,  rgba(0,184,224,.10), transparent 55%),
+        radial-gradient(ellipse  700px 420px at 100% 10%, rgba(0,212,255,.05),  transparent 50%),
+        radial-gradient(ellipse  600px 380px at 50%  97%, rgba(0,153,187,.07),  transparent 55%);
+      color: var(--muted);
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* scanline overlay */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,212,255,.012) 2px, rgba(0,212,255,.012) 4px);
+    }
+    header, main, footer, section.step-guide { position: relative; z-index: 1 }
+
+    a { color: var(--ca); text-decoration: none }
+    a:hover { text-decoration: underline }
+    img { max-width: 100%; height: auto; display: block }
+    strong { color: #CCFAFF; font-weight: 600 }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 1.4rem }
+
+    h1,h2,h3,h4 { color: var(--ink); line-height: 1.25 }
+    h1 { font-size: clamp(2rem,5vw,3.2rem); font-weight: 800; letter-spacing: -.5px }
+    h2 { font-size: clamp(1.25rem,2.5vw,1.75rem); font-weight: 700; margin-top: 1.8rem; padding-top: .7rem; border-top: 1px solid var(--line) }
+    h3 { font-size: 1.08rem; font-weight: 700; color: var(--sub) }
+    p,li,td,th { font-size: 1rem; line-height: 1.75 }
+    .lead { font-size: 1.08rem; color: #7EEEFF }
+
+    /* HERO */
+    header.hero { padding: clamp(2.5rem,6vw,5.5rem) 0 clamp(2rem,4vw,3.5rem); border-bottom: 1px solid var(--line) }
+    .hero-card {
+      background: rgba(0,184,224,.05);
+      border: 1px solid var(--lc);
+      border-radius: var(--rl);
+      padding: clamp(1.5rem,3.5vw,2.6rem);
+      box-shadow: var(--sh), var(--shc);
+      position: relative; overflow: hidden;
+    }
+    .hero-card::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent 4%, rgba(51,221,255,.55) 35%, rgba(0,212,255,.85) 50%, rgba(51,221,255,.55) 65%, transparent 96%);
+    }
+
+    .brand-row { display: flex; align-items: center; gap: .95rem; margin-bottom: 1rem }
+    .brand-logo {
+      width: 56px; height: 56px; border-radius: 14px;
+      border: 1px solid rgba(0,212,255,.30);
+      background: rgba(0,184,224,.12);
+      padding: .3rem; object-fit: contain;
+      box-shadow: 0 4px 18px rgba(0,212,255,.26);
+      flex: 0 0 auto;
+    }
+    .brand-label { color: var(--dim); font-size: .82rem; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; font-family: ui-monospace, monospace }
+    .brand-sub { color: var(--muted); font-size: .85rem }
+
+    /* CTA */
+    .cta-center { display: flex; justify-content: center; margin-top: 2.2rem }
+    .cta {
+      display: inline-flex; align-items: center; gap: .7rem;
+      background: linear-gradient(135deg, #33DDFF 0%, #00D4FF 40%, #00B8E0 76%, #0099BB 100%);
+      color: #001A22;
+      padding: 1.2rem 3.2rem;
+      border-radius: 16px;
+      font-weight: 900; font-size: 1.15rem; letter-spacing: .15px;
+      box-shadow: 0 0 0 1px rgba(0,212,255,.26), 0 0 36px rgba(0,212,255,.38), 0 8px 24px rgba(0,184,224,.30), 0 22px 50px rgba(0,153,187,.24);
+      border: none; cursor: pointer; text-decoration: none;
+      transition: transform .18s, box-shadow .18s, filter .18s;
+    }
+    .cta:hover {
+      transform: translateY(-3px) scale(1.025); filter: brightness(1.07);
+      color: #001A22; text-decoration: none;
+      box-shadow: 0 0 0 1px rgba(0,212,255,.42), 0 0 52px rgba(0,212,255,.55), 0 10px 32px rgba(0,184,224,.42), 0 28px 60px rgba(0,153,187,.32);
+    }
+
+    /* NOTE */
+    .note {
+      border-left: 3px solid var(--ca);
+      padding: .85rem 1rem;
+      background: rgba(0,184,224,.07);
+      border-radius: 0 9px 9px 0;
+      color: var(--sub); margin-top: 1rem;
+    }
+
+    /* STEPS */
+    section.step-guide { padding: clamp(2rem,5vw,3.5rem) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line) }
+    .steps { display: grid; gap: var(--gap); grid-template-columns: 1fr }
+    .step {
+      background: var(--card); border: 1px solid var(--line);
+      border-top: 2px solid rgba(0,212,255,.30); border-radius: var(--r);
+      padding: 1.25rem; box-shadow: var(--sh); transition: transform .18s, box-shadow .18s;
+    }
+    .step:hover { transform: translateY(-3px); box-shadow: var(--sh), var(--shc) }
+    .step .icon {
+      width: 44px; height: 44px; border-radius: 9px;
+      display: inline-grid; place-items: center;
+      background: rgba(0,184,224,.12); margin-bottom: .65rem;
+      font-weight: 800; font-size: .92rem; color: var(--ca);
+      border: 1px solid rgba(0,212,255,.26);
+      font-family: ui-monospace, monospace;
+    }
+
+    /* CARD */
+    main { padding-top: .5rem }
+    main .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 1.5rem; margin: 1.2rem 0; box-shadow: var(--sh) }
+    main .card > h2:first-child { margin-top: 0; border-top: none; padding-top: 0 }
+
+    /* TOC */
+    .toc { border: 1px solid var(--lc); background: rgba(0,184,224,.05); border-radius: var(--r); padding: 1.1rem 1.3rem }
+    .toc strong { color: var(--ink) }
+    .toc ul { margin: .5rem 0 0; padding-left: 1.1rem }
+    .toc li { margin: .28rem 0; font-size: .96rem }
+    .toc a { font-weight: 600 }
+
+    /* CALLOUT GRID */
+    .callout-grid { display: grid; gap: var(--gap); grid-template-columns: 1fr; margin-top: .8rem }
+    .mini { background: rgba(255,255,255,.02); border: 1px solid var(--line); border-radius: var(--r); padding: 1rem }
+    .mini h3 { margin-bottom: .35rem }
+    .kpi-badges { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem }
+    .kpi-badges span { border: 1px solid rgba(0,212,255,.22); background: rgba(0,184,224,.09); color: var(--sub); padding: .26rem .54rem; border-radius: 999px; font-size: .87rem; font-weight: 600 }
+
+    /* ORDER BOOK — unique element */
+    .orderbook {
+      display: grid; grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--line); border-radius: var(--r); overflow: hidden;
+      margin-top: 1rem; font-family: ui-monospace, monospace; font-size: .84rem;
+    }
+    .ob-full { grid-column: 1 / -1 }
+    .ob-header { display: flex; justify-content: space-between; padding: .45rem .85rem; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--line) }
+    .ob-header.ask { background: rgba(255,69,96,.07); color: var(--err) }
+    .ob-header.bid { background: rgba(0,217,126,.07); color: var(--ok) }
+    .ob-row { display: flex; justify-content: space-between; padding: .3rem .85rem; position: relative; border-bottom: 1px solid rgba(255,255,255,.03) }
+    .ob-row.ask { color: var(--err) }
+    .ob-row.bid { color: var(--ok) }
+    .ob-bar { position: absolute; top: 0; bottom: 0; opacity: .11 }
+    .ob-row.ask .ob-bar { background: var(--err); right: 0 }
+    .ob-row.bid .ob-bar { background: var(--ok); left: 0 }
+    .ob-row span { position: relative; z-index: 1 }
+    .ob-spread { grid-column: 1/-1; text-align: center; padding: .4rem; background: rgba(0,212,255,.07); font-size: .82rem; color: var(--ca); font-weight: 700; letter-spacing: .3px }
+
+    /* TOKO BARS */
+    .toko-bar { display: flex; flex-direction: column; gap: .6rem; margin-top: 1rem }
+    .toko-row { display: flex; align-items: center; gap: .85rem }
+    .toko-label { min-width: 200px; font-size: .92rem; color: #CCFAFF; font-weight: 600 }
+    .toko-track { flex: 1; height: 8px; background: rgba(255,255,255,.07); border-radius: 999px; overflow: hidden }
+    .toko-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ca), var(--c)) }
+    .toko-val { min-width: 55px; text-align: right; font-size: .9rem; font-weight: 700; color: var(--ca); font-family: ui-monospace, monospace }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; border-radius: var(--r); border: 1px solid var(--line) }
+    table { width: 100%; border-collapse: collapse; min-width: 480px }
+    th,td { padding: .75rem .95rem; border-bottom: 1px solid var(--line); text-align: left }
+    th { background: rgba(0,184,224,.07); color: var(--ink); font-weight: 700; font-size: .92rem }
+    tr.hi { background: rgba(0,184,224,.04) }
+    tr:hover td { background: rgba(255,255,255,.018) }
+    tr:last-child td { border-bottom: none }
+    .ok { color: var(--ok) } .warn { color: var(--warn) } .err { color: var(--err) }
+
+    /* EEAT */
+    .eeat { background: var(--card); border: 1px solid var(--lc); border-radius: var(--r); padding: 1.5rem; box-shadow: var(--sh) }
+    .eeat > h2:first-child { margin-top: 0; border-top: none; padding-top: 0 }
+
+    /* FAQ */
+    .faq-item { border-bottom: 1px solid var(--line); padding: .9rem 0 }
+    .faq-item:last-child { border-bottom: none }
+    .faq-button { all: unset; display: flex; justify-content: space-between; align-items: flex-start; width: 100%; cursor: pointer; gap: 1rem }
+    .faq-button:focus-visible { outline: 2px solid var(--c); border-radius: 4px }
+    .faq-button h3 { margin: 0; font-weight: 700; font-size: 1rem; line-height: 1.4 }
+    .faq-content { max-height: 0; overflow: hidden; transition: max-height .26s ease }
+    .faq-content.open { padding-top: .65rem }
+    .faq-plus { font-weight: 800; font-size: 1.35rem; color: var(--ca); flex: 0 0 auto; line-height: 1; transition: transform .2s }
+    .faq-button[aria-expanded="true"] .faq-plus { transform: rotate(45deg) }
+
+    @media(min-width:860px){
+      .steps { grid-template-columns: repeat(4,1fr) }
+      .callout-grid { grid-template-columns: 1fr 1fr }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero" role="banner">
+  <div class="container">
+    <div class="hero-card">
+      <div class="brand-row">
+        <img class="brand-logo" src="ap.png" alt="Apex Exchange logo">
+        <div>
+          <div class="brand-label">PERP DEX // STARKEX // GUIDE</div>
+          <div class="brand-sub">Perpetual Futures · Cross-Margin · APEX Token · bAPEX Staking · Funding Rates · ZK Security</div>
+        </div>
+      </div>
+      <h1>Apex Exchange</h1>
+      <p class="lead" style="margin-top:.75rem">
+        The complete guide to <strong>Apex Exchange</strong> — a
+        <strong>decentralised perpetual futures exchange</strong> powered by
+        <strong>StarkEx's ZK-rollup technology</strong>, offering
+        CEX-grade trading speed and order-book liquidity with self-custodial,
+        non-custodial security. Understand how <strong>perpetual contracts</strong>
+        work on Apex, how <strong>cross-margin and isolated margin</strong>
+        affect your risk exposure, how <strong>funding rates</strong>
+        balance longs and shorts, how the <strong>APEX and bAPEX tokens</strong>
+        power staking rewards and governance,
+        and how Apex's ZK-proof settlement layer keeps your funds secure
+        even if the exchange itself is compromised — including a
+        <strong>forced withdrawal mechanism</strong> that lets you reclaim
+        funds directly from Ethereum L1.
+      </p>
+      <div class="cta-center">
+        <a href="#" class="cta" aria-label="Open Apex Exchange">
+          <span>◉</span> Open Apex Exchange
+        </a>
+      </div>
+      <div class="note">
+        <strong>Non-custodial perpetuals:</strong> Apex combines order-book trading performance
+        with the security guarantee of ZK-rollup settlement — your funds are secured by
+        Ethereum and StarkEx validity proofs, not by trusting Apex's servers.
+        Even in a worst-case exchange failure, forced withdrawal mechanisms
+        allow users to reclaim funds directly from the L1 contract.
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="step-guide" aria-labelledby="how-works">
+  <div class="container">
+    <h2 id="how-works" style="margin-top:0;border-top:none;padding-top:0">
+      How Apex Works: Deposit → Trade Perpetuals → Earn Funding → Withdraw
+    </h2>
+    <div class="steps" role="list">
+      <article class="step" role="listitem">
+        <div class="icon">01</div>
+        <h3>Deposit collateral on-chain</h3>
+        <p>Connect your Ethereum wallet and deposit USDC into Apex's StarkEx L2 contract. Your deposit is secured by a ZK-validity proof — Apex's matching engine operates off-chain at CEX speed but settles every state transition on Ethereum.</p>
+      </article>
+      <article class="step" role="listitem">
+        <div class="icon">02</div>
+        <h3>Open perpetual positions</h3>
+        <p>Trade perpetual contracts on BTC, ETH, and dozens of altcoins with up to 20× leverage. Choose long or short. Select cross-margin or isolated margin to manage your risk exposure per trade.</p>
+      </article>
+      <article class="step" role="listitem">
+        <div class="icon">03</div>
+        <h3>Earn or pay funding rates</h3>
+        <p>Perpetual contracts have no expiry — a periodic funding rate payment keeps the perpetual price anchored to spot. When longs outnumber shorts, longs pay shorts. Your position earns funding when you're on the paid-to side.</p>
+      </article>
+      <article class="step" role="listitem">
+        <div class="icon">04</div>
+        <h3>Withdraw to Ethereum at any time</h3>
+        <p>Close positions and withdraw USDC back to your Ethereum wallet. StarkEx's validity proofs ensure withdrawals cannot be blocked — a forced withdrawal mechanism exists on Ethereum L1 as a final safety net.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<main class="container" role="main">
+
+  <section class="card toc" aria-label="Table of Contents">
+    <strong>On this page — Apex Exchange:</strong>
+    <ul>
+      <li><a href="#overview">What is Apex Exchange and the perpetual DEX landscape</a></li>
+      <li><a href="#perpetuals">Perpetual futures explained: funding rates, mark price, and liquidation</a></li>
+      <li><a href="#orderbook">Order book and matching engine: CEX-grade performance on a DEX</a></li>
+      <li><a href="#margin">Cross-margin vs isolated margin on Apex</a></li>
+      <li><a href="#starkex">StarkEx: the ZK-rollup technology securing Apex</a></li>
+      <li><a href="#apex-token">APEX and bAPEX tokens: utility, staking, and rewards</a></li>
+      <li><a href="#how-to-trade">How to start trading on Apex: step-by-step</a></li>
+      <li><a href="#funding">Funding rates: how to earn and when to watch out</a></li>
+      <li><a href="#safety">Apex Exchange security and trading risks</a></li>
+      <li><a href="#comparison">Apex vs dYdX vs GMX vs Hyperliquid: perp DEX comparison</a></li>
+      <li><a href="#best-practices">Best practices for Apex traders and stakers</a></li>
+      <li><a href="#troubleshooting">Troubleshooting: deposits, withdrawals, liquidations, API</a></li>
+      <li><a href="#eeat">Authoritative sources &amp; references</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+  </section>
+
+  <!-- OVERVIEW -->
+  <section class="card" id="overview">
+    <h2>What Is Apex Exchange and the Perpetual DEX Landscape</h2>
+    <p>
+      <strong>Apex Exchange</strong> (also referred to as ApeX Pro) is a
+      decentralised perpetual futures exchange built by the Bybit-affiliated team
+      using <strong>StarkEx</strong> — StarkWare's ZK-rollup infrastructure
+      for high-performance, low-cost off-chain trading with Ethereum-level settlement security.
+    </p>
+    <p>
+      Apex sits in the rapidly growing sector of <strong>decentralised perpetual exchanges</strong>
+      — protocols that replicate perpetual futures products popular on centralised exchanges
+      (Binance, Bybit, OKX) while keeping user funds non-custodial.
+      Apex solves the throughput challenge via StarkEx: the matching engine runs off-chain
+      at full speed, but every state transition is cryptographically proven and settled on Ethereum.
+    </p>
+    <div class="callout-grid">
+      <div class="mini">
+        <h3>For active perpetual traders</h3>
+        <p style="color:var(--muted)">Order-book perpetuals with CEX-grade matching speed, deep liquidity across BTC/ETH and altcoin pairs, up to 20× leverage, cross and isolated margin modes, and self-custodial fund security. Familiar for users coming from Binance or Bybit who want non-custodial execution.</p>
+        <div class="kpi-badges"><span>Order-book perps</span><span>Up to 20× leverage</span><span>Non-custodial</span></div>
+      </div>
+      <div class="mini">
+        <h3>For APEX/bAPEX holders</h3>
+        <p style="color:var(--muted)">Stake APEX or convert to bAPEX (boosted APEX) for platform fee rebates, enhanced trading rewards, governance rights, and a share of protocol fee revenue. Tokenomics align long-term holders with trading volume growth.</p>
+        <div class="kpi-badges"><span>Fee rebates</span><span>bAPEX boost</span><span>Governance</span></div>
+      </div>
+      <div class="mini">
+        <h3>For institutional and algo traders</h3>
+        <p style="color:var(--muted)">Professional REST + WebSocket API for algorithmic trading, market making, and automated portfolio management. No gas costs per order — enabling true high-frequency strategies on a decentralised exchange.</p>
+        <div class="kpi-badges"><span>REST + WS API</span><span>No gas per trade</span><span>Market making</span></div>
+      </div>
+      <div class="mini">
+        <h3>For DeFi yield seekers</h3>
+        <p style="color:var(--muted)">Funding rate arbitrage between Apex and other perp venues is a common strategy for sophisticated yield seekers. APEX/bAPEX staking provides additional protocol fee revenue beyond trading P&amp;L.</p>
+        <div class="kpi-badges"><span>Funding arbitrage</span><span>Protocol rewards</span><span>USDC yield</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERPETUALS -->
+  <section class="card" id="perpetuals">
+    <h2>Perpetual Futures Explained: Funding Rates, Mark Price, and Liquidation</h2>
+    <p>
+      <strong>Perpetual futures</strong> are derivative contracts that track an underlying asset's
+      price with leverage but have no expiry date. Understanding their core mechanics
+      is essential before trading on Apex.
+    </p>
+    <div class="table-wrap">
+      <table aria-label="Perpetual futures mechanics">
+        <thead>
+          <tr><th>Mechanic</th><th>How it works</th><th>What it means for you</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hi">
+            <td>Funding rate</td>
+            <td>Periodic payment (every 8 hours) between longs and shorts. When perpetual price &gt; spot, longs pay shorts. When perpetual &lt; spot, shorts pay longs.</td>
+            <td>You earn funding when on the paid-to side; you pay when on the paying side. Long-term holding costs depend heavily on funding environment.</td>
+          </tr>
+          <tr>
+            <td>Mark price</td>
+            <td>A fair price derived from spot index plus a funding basis — used for liquidation calculations, not last trade price.</td>
+            <td>Liquidation uses mark price, not last trade. Temporary wicks on low-liquidity pairs don't trigger liquidations if mark price holds.</td>
+          </tr>
+          <tr class="hi">
+            <td>Liquidation</td>
+            <td>When your margin falls below maintenance requirement due to adverse price movement, your position is force-closed.</td>
+            <td>In cross-margin, all account equity defends your position. In isolated margin, only the margin allocated to that position is at risk.</td>
+          </tr>
+          <tr>
+            <td>Insurance fund</td>
+            <td>A protocol fund that absorbs losses when liquidations occur below bankruptcy price — preventing socialised losses from cascading to profitable traders.</td>
+            <td>Protects winning positions from being clawed back during volatile liquidation events.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ORDER BOOK VISUAL -->
+  <section class="card" id="orderbook">
+    <h2>Order Book and Matching Engine: CEX-Grade Performance on a DEX</h2>
+    <p>
+      Apex uses a <strong>central limit order book (CLOB)</strong> model — the same architecture
+      used by centralised exchanges — rather than the AMM model of on-chain DEXs like GMX.
+      This provides tighter spreads, deeper liquidity, and no price impact for limit orders.
+    </p>
+
+    <h3 style="margin-top:1.1rem;margin-bottom:.4rem">Live order book structure — BTC-USD perpetual (illustrative)</h3>
+    <div class="orderbook" role="img" aria-label="Illustrative order book showing asks and bids around market price">
+      <div class="ob-full ob-header ask">Ask / Sell orders <span style="font-weight:400;opacity:.7">Price · Size (BTC)</span></div>
+      <div class="ob-full ob-header bid" style="border-top:1px solid var(--line)">Bid / Buy orders <span style="font-weight:400;opacity:.7">Price · Size (BTC)</span></div>
+      <!-- asks left, bids right -->
+      <div>
+        <div class="ob-row ask"><div class="ob-bar" style="width:28%"></div><span>67,842.0</span><span>0.842</span></div>
+        <div class="ob-row ask"><div class="ob-bar" style="width:44%"></div><span>67,838.5</span><span>1.250</span></div>
+        <div class="ob-row ask"><div class="ob-bar" style="width:66%"></div><span>67,835.0</span><span>2.014</span></div>
+        <div class="ob-row ask"><div class="ob-bar" style="width:88%"></div><span>67,831.5</span><span>3.380</span></div>
+        <div class="ob-row ask"><div class="ob-bar" style="width:100%"></div><span>67,828.0</span><span>4.622</span></div>
+      </div>
+      <div>
+        <div class="ob-row bid"><div class="ob-bar" style="width:27%"></div><span>67,821.5</span><span>0.721</span></div>
+        <div class="ob-row bid"><div class="ob-bar" style="width:40%"></div><span>67,817.0</span><span>1.188</span></div>
+        <div class="ob-row bid"><div class="ob-bar" style="width:62%"></div><span>67,812.0</span><span>1.940</span></div>
+        <div class="ob-row bid"><div class="ob-bar" style="width:84%"></div><span>67,806.5</span><span>3.102</span></div>
+        <div class="ob-row bid"><div class="ob-bar" style="width:100%"></div><span>67,800.0</span><span>4.250</span></div>
+      </div>
+      <div class="ob-spread">Spread: $6.50 · Mid: $67,824.75 · Last: $67,824.00 ▲</div>
+    </div>
+
+    <div class="callout-grid" style="margin-top:1.2rem">
+      <div class="mini">
+        <h3>Why CLOB beats AMM for perps</h3>
+        <p style="color:var(--muted)">AMM-based perp DEXs price trades against a liquidity pool — large positions move price significantly. CLOB matching provides deterministic price-time priority execution, tighter spreads, and no front-running between order and fill since execution happens in the matching engine, not the mempool.</p>
+        <div class="kpi-badges"><span>No price impact</span><span>Tight spreads</span><span>No front-running</span></div>
+      </div>
+      <div class="mini">
+        <h3>Off-chain matching, on-chain proof</h3>
+        <p style="color:var(--muted)">Apex's matching engine processes thousands of orders per second off-chain. Periodically, StarkEx generates a ZK-STARK validity proof of every state transition, posts it to Ethereum, and updates the L1 state root. Nobody — including Apex — can alter the state without a valid proof.</p>
+        <div class="kpi-badges"><span>1000s TPS</span><span>STARK proof</span><span>ETH settled</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARGIN -->
+  <section class="card" id="margin">
+    <h2>Cross-Margin vs Isolated Margin on Apex Exchange</h2>
+    <p>
+      Choosing the right margin mode is one of the most important risk management
+      decisions for perpetual traders. Apex supports both on every trading pair.
+    </p>
+    <div class="table-wrap">
+      <table aria-label="Margin mode comparison">
+        <thead>
+          <tr><th>Dimension</th><th>Cross-margin</th><th>Isolated margin</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hi">
+            <td>Collateral used</td>
+            <td>Entire account balance defends all open positions</td>
+            <td>Only the margin assigned to that specific position</td>
+          </tr>
+          <tr>
+            <td>Liquidation risk</td>
+            <td class="warn">Higher — adverse positions can drain all margin</td>
+            <td class="ok">Lower — maximum loss limited to isolated margin</td>
+          </tr>
+          <tr class="hi">
+            <td>Capital efficiency</td>
+            <td class="ok">Higher — unused balance backs all positions</td>
+            <td class="warn">Lower — capital committed separately per position</td>
+          </tr>
+          <tr>
+            <td>Best for</td>
+            <td>Hedged portfolios; experienced traders with correlated positions</td>
+            <td>High-conviction directional bets; new traders learning leverage</td>
+          </tr>
+          <tr class="hi">
+            <td>Liquidation price</td>
+            <td>Flexible — improves as account equity grows from other P&amp;L</td>
+            <td>Fixed — determined by allocated margin and position size</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <strong>Start with isolated margin:</strong> New traders should use isolated margin
+      on every position — it strictly limits maximum loss to the margin you explicitly allocate.
+      Cross-margin is appropriate only when you're running multiple hedged positions.
+      Running a single unhedged position in cross-margin means your entire account
+      can be drained by one adverse move.
+    </div>
+  </section>
+
+  <!-- STARKEX -->
+  <section class="card" id="starkex">
+    <h2>StarkEx: The ZK-Rollup Technology Securing Apex Exchange</h2>
+    <p>
+      <strong>StarkEx</strong> is StarkWare's application-specific ZK-rollup infrastructure —
+      the technology layer that makes Apex's combination of CEX performance
+      and non-custodial security possible.
+    </p>
+    <div class="callout-grid">
+      <div class="mini">
+        <h3>How StarkEx works</h3>
+        <p style="color:var(--muted)">StarkEx operates as a validium — transactions are executed off-chain by the operator (Apex), but every batch of state updates is accompanied by a ZK-STARK proof submitted to Ethereum. This proof mathematically demonstrates the new state is a valid result of all transactions. Ethereum validators verify the proof — making it impossible for Apex to post an invalid state update.</p>
+        <div class="kpi-badges"><span>ZK-STARK proofs</span><span>Ethereum L1 verified</span><span>Off-chain data</span></div>
+      </div>
+      <div class="mini">
+        <h3>Forced withdrawal mechanism</h3>
+        <p style="color:var(--muted)">If Apex stops processing transactions, users can trigger a forced withdrawal directly on the Ethereum L1 contract — bypassing the operator entirely. If Apex doesn't process it within a specified window, the entire system enters "escape hatch" mode and all users can withdraw directly. This is the critical guarantee that distinguishes ZK-rollup exchanges from custodial CEXs.</p>
+        <div class="kpi-badges"><span>Forced withdrawal</span><span>Escape hatch</span><span>No operator trust</span></div>
+      </div>
+    </div>
+    <div class="table-wrap" style="margin-top:1rem">
+      <table aria-label="StarkEx security properties">
+        <thead>
+          <tr><th>Property</th><th>What it means</th><th>Security implication</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hi">
+            <td>Validity proofs</td>
+            <td>Every state change proven mathematically valid</td>
+            <td class="ok">Apex cannot steal funds by posting invalid state</td>
+          </tr>
+          <tr>
+            <td>Data availability (Validium)</td>
+            <td>Transaction data stored off-chain by Apex + committee</td>
+            <td class="warn">Data availability relies on Apex and a committee — not pure ZK-rollup</td>
+          </tr>
+          <tr class="hi">
+            <td>Forced withdrawal</td>
+            <td>L1 mechanism to bypass operator if unresponsive</td>
+            <td class="ok">Users can always reclaim funds even if Apex goes dark</td>
+          </tr>
+          <tr>
+            <td>Escape hatch</td>
+            <td>Full L1 withdrawal for all users if system freezes</td>
+            <td class="ok">Final safety net — no funds permanently locked</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- APEX TOKEN -->
+  <section class="card" id="apex-token">
+    <h2>APEX and bAPEX Tokens: Utility, Staking, and Rewards</h2>
+    <p>
+      Apex Exchange uses a dual-token model — <strong>APEX</strong> as the native
+      governance and utility token, and <strong>bAPEX</strong> (boosted APEX)
+      as a staking position that enhances platform benefits.
+    </p>
+    <div class="table-wrap">
+      <table aria-label="Token utility">
+        <thead>
+          <tr><th>Token</th><th>Function</th><th>How to get it</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hi">
+            <td><strong>APEX</strong></td>
+            <td>Governance voting, base staking rewards, trading fee discounts, ecosystem incentives</td>
+            <td>CEX/DEX purchase, trading rewards programme, ecosystem distributions</td>
+          </tr>
+          <tr>
+            <td><strong>bAPEX</strong></td>
+            <td>Boosted fee rebates, enhanced trading rewards, higher governance weight, protocol revenue share</td>
+            <td>Lock APEX for a defined period — longer lock = more bAPEX</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout-grid" style="margin-top:1rem">
+      <div class="mini">
+        <h3>Fee rebate tiers</h3>
+        <p style="color:var(--muted)">Holding bAPEX progressively reduces your maker and taker fees. Higher bAPEX holdings unlock lower fees, making active traders with large bAPEX positions significantly more competitive on execution costs than non-holding traders at the same volume level.</p>
+        <div class="kpi-badges"><span>Maker fee reduction</span><span>Taker fee reduction</span><span>Volume × bAPEX</span></div>
+      </div>
+      <div class="mini">
+        <h3>Trading rewards</h3>
+        <p style="color:var(--muted)">Apex periodically distributes APEX rewards to active traders based on trading volume and bAPEX holdings. Higher bAPEX multiplies your reward eligibility — incentivising long-term lock-up alongside active trading participation.</p>
+        <div class="kpi-badges"><span>Volume-based</span><span>bAPEX multiplier</span><span>Periodic epochs</span></div>
+      </div>
+    </div>
+    <div class="toko-bar" role="list" aria-label="APEX token distribution">
+      <div class="toko-row" role="listitem">
+        <span class="toko-label">Community &amp; ecosystem</span>
+        <div class="toko-track"><div class="toko-fill" style="width:50%"></div></div>
+        <span class="toko-val">50%</span>
+      </div>
+      <div class="toko-row" role="listitem">
+        <span class="toko-label">Team &amp; advisors</span>
+        <div class="toko-track"><div class="toko-fill" style="width:20%"></div></div>
+        <span class="toko-val">20%</span>
+      </div>
+      <div class="toko-row" role="listitem">
+        <span class="toko-label">Investors</span>
+        <div class="toko-track"><div class="toko-fill" style="width:15%"></div></div>
+        <span class="toko-val">15%</span>
+      </div>
+      <div class="toko-row" role="listitem">
+        <span class="toko-label">Treasury</span>
+        <div class="toko-track"><div class="toko-fill" style="width:15%"></div></div>
+        <span class="toko-val">15%</span>
+      </div>
+    </div>
+    <p style="font-size:.88rem; color:var(--dim); margin-top:.6rem">Indicative distribution — verify via official Apex documentation.</p>
+  </section>
+
+  <!-- HOW TO TRADE -->
+  <section class="card" id="how-to-trade">
+    <h2>How to Start Trading on Apex Exchange: Step-by-Step</h2>
+    <ol style="padding-left:1.3rem">
+      <li style="margin-bottom:.6rem"><strong>Navigate to the official Apex Exchange</strong> — bookmark pro.apex.exchange. Verify the domain every session. Phishing sites impersonating perp DEXs are common.</li>
+      <li style="margin-bottom:.6rem"><strong>Connect your Ethereum wallet</strong> — MetaMask, WalletConnect, or Coinbase Wallet on Ethereum mainnet.</li>
+      <li style="margin-bottom:.6rem"><strong>Generate your StarkEx key</strong> — sign a message with your Ethereum wallet to derive a StarkEx trading key. This key signs your trades — keep it secure. Regenerable from your Ethereum wallet at any time.</li>
+      <li style="margin-bottom:.6rem"><strong>Deposit USDC as collateral</strong> — approve and deposit into Apex's StarkEx contract. Funds are available for trading within minutes of Ethereum confirmation.</li>
+      <li style="margin-bottom:.6rem"><strong>Select a trading pair and review funding rate</strong> — a high positive funding rate means longs are paying shorts continuously; factor this into your time horizon.</li>
+      <li style="margin-bottom:.6rem"><strong>Set margin mode and leverage</strong> — choose cross or isolated margin. Set leverage (1×–20× depending on asset). For new traders, 2×–5× is a manageable starting range.</li>
+      <li style="margin-bottom:.6rem"><strong>Place your order</strong> — market order (immediate execution) or limit order (executes at your price). Review your estimated liquidation price before confirming.</li>
+      <li><strong>Monitor and manage</strong> — watch unrealised P&amp;L, margin ratio, and funding payments. Withdraw USDC to Ethereum mainnet when done.</li>
+    </ol>
+    <div class="note">
+      <strong>Always review liquidation price before entering:</strong> If the liquidation price
+      is within a typical day's trading range of the current market, your leverage is too high.
+      Reduce it until you have comfortable distance between entry and liquidation.
+    </div>
+  </section>
+
+  <!-- FUNDING -->
+  <section class="card" id="funding">
+    <h2>Funding Rates on Apex: How to Earn and When to Watch Out</h2>
+    <div class="table-wrap">
+      <table aria-label="Funding rate scenarios">
+        <thead>
+          <tr><th>Market condition</th><th>Funding direction</th><th>Impact on your position</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hi">
+            <td>Perp price &gt; spot (contango)</td>
+            <td>Longs pay shorts</td>
+            <td>Long holders pay every 8h. Shorts receive passive income.</td>
+          </tr>
+          <tr>
+            <td>Perp price &lt; spot (backwardation)</td>
+            <td>Shorts pay longs</td>
+            <td>Short holders pay. Longs receive passive income — rare, occurs in extreme fear.</td>
+          </tr>
+          <tr class="hi">
+            <td>Bull market, high leverage</td>
+            <td>Very high positive funding</td>
+            <td>Long holders face significant daily funding costs that can erode profits on multi-day holds.</td>
+          </tr>
+          <tr>
+            <td>Range-bound / neutral market</td>
+            <td>Near-zero funding</td>
+            <td>Minimal impact on either side — most favourable for multi-day holding.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <strong>Funding rate arbitrage:</strong> When funding is very high (longs paying 0.1%+ per 8h),
+      a common strategy is shorting the perpetual on Apex while holding spot —
+      earning funding while remaining price-neutral.
+      This funding carry trade requires careful position sizing to ensure the hedge stays effective.
+    </div>
+  </section>
+
+  <!-- SAFETY -->
+  <section class="card" id="safety">
+    <h2>Apex Exchange Security and Trading Risks</h2>
+    <div class="table-wrap">
+      <table aria-label="Risk analysis">
+        <thead>
+          <tr><th>Risk</th><th>Level</th><th>Mitigation</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hi">
+            <td>Liquidation — adverse price move</td>
+            <td class="err">High (leverage-dependent)</td>
+            <td>Use isolated margin; keep leverage low (≤5× for new traders); monitor liquidation price; manual stop-loss orders</td>
+          </tr>
+          <tr>
+            <td>Funding rate accumulation</td>
+            <td class="warn">Medium</td>
+            <td>Check funding rate before entering; avoid long perp positions during persistently high positive funding</td>
+          </tr>
+          <tr class="hi">
+            <td>StarkEx data availability (Validium)</td>
+            <td class="warn">Low-Medium</td>
+            <td>Rely on forced withdrawal mechanism if data unavailability prevents normal operations</td>
+          </tr>
+          <tr>
+            <td>Smart-contract exploit</td>
+            <td class="warn">Low</td>
+            <td>StarkEx audited, battle-tested across multiple high-TVL applications; ZK validity proofs prevent state manipulation</td>
+          </tr>
+          <tr class="hi">
+            <td>Phishing / fake Apex sites</td>
+            <td class="err">High (user-controlled)</td>
+            <td>Bookmark pro.apex.exchange; verify domain every session; never enter StarkEx key on any third-party site</td>
+          </tr>
+          <tr>
+            <td>bAPEX lock-up price risk</td>
+            <td class="warn">Medium</td>
+            <td>Evaluate lock duration vs fee savings vs APEX price exposure before committing</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section class="card" id="comparison">
+    <h2>Apex vs dYdX vs GMX vs Hyperliquid: Perp DEX Comparison</h2>
+    <div class="table-wrap">
+      <table aria-label="Perpetual DEX comparison">
+        <thead>
+          <tr><th>Feature</th><th>Apex Exchange</th><th>dYdX v4</th><th>GMX v2</th><th>Hyperliquid</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hi">
+            <td>Order model</td>
+            <td class="ok">CLOB order book</td>
+            <td class="ok">CLOB order book</td>
+            <td class="warn">Pool-based AMM</td>
+            <td class="ok">CLOB order book</td>
+          </tr>
+          <tr>
+            <td>Technology</td>
+            <td>StarkEx ZK-rollup</td>
+            <td>Cosmos app-chain</td>
+            <td>Arbitrum L2</td>
+            <td>HyperEVM own L1</td>
+          </tr>
+          <tr class="hi">
+            <td>Fund custody</td>
+            <td class="ok">Non-custodial — ZK proofs</td>
+            <td class="ok">Non-custodial</td>
+            <td class="ok">Non-custodial</td>
+            <td class="ok">Non-custodial</td>
+          </tr>
+          <tr>
+            <td>Max leverage (BTC)</td>
+            <td>20×</td>
+            <td>20×</td>
+            <td>50×</td>
+            <td>50×</td>
+          </tr>
+          <tr class="hi">
+            <td>Gas per trade</td>
+            <td class="ok">Zero — off-chain</td>
+            <td class="ok">Zero — Cosmos</td>
+            <td class="warn">Small — on-chain</td>
+            <td class="ok">Zero — own L1</td>
+          </tr>
+          <tr>
+            <td>Bybit ecosystem link</td>
+            <td class="ok">Yes — Bybit-affiliated</td>
+            <td class="err">No</td>
+            <td class="err">No</td>
+            <td class="err">No</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:1rem">
+      <strong>Choosing between perp DEXs:</strong> Apex's core advantage is its Bybit-affiliated
+      market-making relationships and CEX-quality UX on non-custodial ZK infrastructure.
+      Hyperliquid has the fastest growing trading volume in 2025–26 with its own chain.
+      GMX's pool model suits passive liquidity providers more than active order-book traders.
+      For Ethereum-native users wanting CEX-grade CLOB execution with mathematically
+      provable fund security, Apex is a strong choice.
+    </div>
+  </section>
+
+  <!-- BEST PRACTICES -->
+  <section class="card" id="best-practices">
+    <h2>Best Practices for Apex Traders and Stakers</h2>
+    <h3>For active traders</h3>
+    <ul style="padding-left:1.2rem; margin-bottom:1.2rem">
+      <li style="margin-bottom:.5rem"><strong>Always check the funding rate before opening a position</strong> — if funding is +0.1%/8h, holding a long for a week costs ~2.1% in funding alone. Factor this into your profit target.</li>
+      <li style="margin-bottom:.5rem"><strong>Use isolated margin for every position until experienced</strong> — it hard-caps your maximum loss at the allocated margin.</li>
+      <li style="margin-bottom:.5rem"><strong>Set manual stop-loss orders</strong> — Apex doesn't auto-close at a loss target. Place limit sell orders at your stop-loss price.</li>
+      <li><strong>Review liquidation price before every trade</strong> — ensure at least 20–30% buffer from current market. BTC can drop 15–20% intraday; if your liquidation is closer, you're gambling on hourly volatility.</li>
+    </ul>
+    <h3>For APEX / bAPEX stakers</h3>
+    <ul style="padding-left:1.2rem">
+      <li style="margin-bottom:.5rem"><strong>Calculate fee savings vs lock duration</strong> — the bAPEX model rewards longer locks. Quantify savings at your trading volume against the price exposure of locking APEX before committing.</li>
+      <li><strong>Participate in governance proposals</strong> — fee parameter changes and new listing decisions affect every Apex user. bAPEX holders maintaining active governance keeps the protocol competitive.</li>
+    </ul>
+  </section>
+
+  <!-- TROUBLESHOOTING -->
+  <section class="card" id="troubleshooting">
+    <h2>Troubleshooting Apex: Deposits, Withdrawals, Liquidations, and API</h2>
+    <h3>"My USDC deposit hasn't appeared on Apex"</h3>
+    <ul style="padding-left:1.2rem">
+      <li>Verify the Ethereum deposit transaction confirmed on Etherscan — Apex requires L1 finality before crediting your StarkEx account. During Ethereum congestion this can take 5–15 minutes even after 1 confirmation.</li>
+      <li>Ensure you deposited to the correct Apex StarkEx contract address and completed the StarkEx key registration signature. An incomplete flow may result in the deposit not being credited.</li>
+    </ul>
+    <h3>"I was liquidated but price didn't reach my liquidation price on the chart"</h3>
+    <ul style="padding-left:1.2rem">
+      <li>Apex uses <strong>mark price</strong> (not last trade price) for liquidations. Mark price is calculated from spot index feeds plus funding basis. If the mark price (visible in the trading UI) reached your liquidation level, the liquidation was valid.</li>
+      <li>In cross-margin, liquidation can occur if losses on other positions drained your overall margin — not necessarily from the position you expected.</li>
+    </ul>
+    <h3>"My withdrawal is taking longer than expected"</h3>
+    <ul style="padding-left:1.2rem">
+      <li>Normal withdrawals require a StarkEx validity proof to be posted to Ethereum, which batches multiple state updates. This typically takes minutes to hours. Track status in Apex's portfolio section.</li>
+      <li>For delays beyond 24 hours, check Apex's status page and Discord. The forced withdrawal mechanism on Ethereum L1 is available as a last resort for persistent issues.</li>
+    </ul>
+    <div class="note">
+      <strong>Etherscan + Apex Explorer are ground truth:</strong>
+      Etherscan confirms Ethereum L1 deposit and withdrawal transactions.
+      Apex's transaction explorer shows StarkEx L2 activity.
+      Cross-reference both layers when troubleshooting fund movements.
+    </div>
+  </section>
+
+  <!-- EEAT -->
+  <section class="eeat" id="eeat" aria-labelledby="eeat-title">
+    <h2 id="eeat-title">Apex Exchange: Authoritative References &amp; External Sources</h2>
+    <h3>Apex Exchange — Official Sources</h3>
+    <ul style="padding-left:1.2rem">
+      <li><a href="https://pro.apex.exchange/" target="_blank" rel="noopener nofollow">Apex Exchange — Official Trading App</a></li>
+      <li><a href="https://apex-protocol.gitbook.io/" target="_blank" rel="noopener nofollow">Apex Protocol — Official Documentation</a></li>
+      <li><a href="https://github.com/ApeX-Protocol" target="_blank" rel="noopener nofollow">Apex Protocol — GitHub</a></li>
+    </ul>
+    <h3>StarkEx Technology</h3>
+    <ul style="padding-left:1.2rem">
+      <li><a href="https://starkware.co/starkex/" target="_blank" rel="noopener nofollow">StarkWare — StarkEx Technology Overview</a></li>
+      <li><a href="https://docs.starkware.co/starkex/" target="_blank" rel="noopener nofollow">StarkEx — Technical Documentation</a></li>
+    </ul>
+    <h3>Analytics &amp; Data</h3>
+    <ul style="padding-left:1.2rem">
+      <li><a href="https://defillama.com/protocol/apex-protocol" target="_blank" rel="noopener nofollow">DeFiLlama — Apex Volume &amp; TVL Data</a></li>
+      <li><a href="https://dune.com/browse/dashboards" target="_blank" rel="noopener nofollow">Dune Analytics — Apex On-Chain Dashboards</a></li>
+      <li><a href="https://etherscan.io/" target="_blank" rel="noopener nofollow">Etherscan — Ethereum L1 Transaction Verification</a></li>
+      <li><a href="https://revoke.cash/" target="_blank" rel="noopener nofollow">Revoke.cash — Token Approval Manager</a></li>
+    </ul>
+    <div class="note" style="margin-top:1.2rem">
+      <strong>About:</strong> Prepared by Crypto Finance Experts as a practical, SEO-oriented knowledge base for
+      <em>Apex Exchange</em>: perpetual futures, CLOB order book, StarkEx ZK-rollup, cross/isolated margin, funding rates, APEX/bAPEX tokens, and security.
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="card" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title" style="margin-top:0;border-top:none;padding-top:0">Apex Exchange: Frequently Asked Questions</h2>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f1" id="b1">
+        <h3>What is Apex Exchange and how does it differ from a centralised perp exchange?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f1" class="faq-content" role="region" aria-labelledby="b1">
+        <p>Apex Exchange is a decentralised perpetual futures exchange using StarkEx ZK-rollup technology. Like Binance Futures, it offers order-book perpetual contracts with leverage. Unlike Binance, your funds are never held by Apex — they're secured by a ZK-STARK validity proof on Ethereum L1. Apex cannot steal, freeze, or misappropriate user funds the way a centralised exchange can. If Apex's servers go dark, a forced withdrawal mechanism lets you reclaim funds directly from the L1 contract — unlike FTX customers who had no such safety net.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f2" id="b2">
+        <h3>What are perpetual futures and how do funding rates work?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f2" class="faq-content" role="region" aria-labelledby="b2">
+        <p>Perpetual futures are derivative contracts tracking an underlying asset's price with leverage and no expiry date. Funding rates are periodic payments (every 8 hours on Apex) between long and short holders that keep the perpetual price anchored to spot. When more traders are long (perp price > spot), longs pay shorts. When more are short, shorts pay longs. These payments can significantly affect the cost of holding a position over days or weeks — always check the current funding rate before entering any leveraged position.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f3" id="b3">
+        <h3>How does StarkEx keep my funds safe on Apex?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f3" class="faq-content" role="region" aria-labelledby="b3">
+        <p>StarkEx generates ZK-STARK validity proofs for every batch of state changes — mathematically demonstrating the new state is valid. Ethereum validators verify these proofs on-chain, making it impossible for Apex to post an invalid state. Additionally, a forced withdrawal mechanism exists directly on the Ethereum contract — if Apex stops responding, trigger it to reclaim funds. If Apex doesn't process the forced withdrawal within the specified window, the system enters escape hatch mode and all users can withdraw directly from L1.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f4" id="b4">
+        <h3>What is the difference between APEX and bAPEX?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f4" class="faq-content" role="region" aria-labelledby="b4">
+        <p>APEX is the standard native token — governance, fee discounts, and base trading rewards. bAPEX (boosted APEX) is obtained by locking APEX for a defined period — longer lock yields more bAPEX. bAPEX provides enhanced fee rebates, higher trading reward multipliers, stronger governance weight, and a greater share of protocol fee revenue. The lock-up creates long-term alignment — bAPEX holders have committed to the platform for the lock duration and benefit disproportionately from volume growth.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f5" id="b5">
+        <h3>What leverage does Apex Exchange offer?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f5" class="faq-content" role="region" aria-labelledby="b5">
+        <p>Apex offers up to 20× leverage on BTC and ETH perpetuals, with lower limits for higher-volatility altcoin pairs. At 20× leverage, a 5% adverse move wipes your margin entirely. For new perpetual traders, keeping leverage at 2×–5× provides manageable risk while still amplifying returns. Always verify the displayed liquidation price — ensure it has comfortable distance from current market price before confirming any leveraged position.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f6" id="b6">
+        <h3>What is cross-margin vs isolated margin on Apex?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f6" class="faq-content" role="region" aria-labelledby="b6">
+        <p>Cross-margin uses your entire account equity to defend all positions simultaneously — one bad position can drain your entire account. Isolated margin allocates a fixed amount per position — losses are capped at what you explicitly assigned to that trade. For beginners, isolated margin is safer: your worst case is losing the margin for one trade, not your entire account balance. Use cross-margin only when running genuinely hedged positions that naturally offset each other's risk.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f7" id="b7">
+        <h3>Does Apex have an API for algorithmic trading?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f7" class="faq-content" role="region" aria-labelledby="b7">
+        <p>Yes — Apex provides a professional REST API and WebSocket API for algorithmic traders, market makers, and automated strategies. Order submission doesn't require gas payments per order since matching is off-chain — enabling high-frequency strategies economically unviable on fully on-chain exchanges. API documentation is available in the official Apex developer docs. Authentication uses your StarkEx key for order signing.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f8" id="b8">
+        <h3>How does Apex compare to Hyperliquid?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f8" class="faq-content" role="region" aria-labelledby="b8">
+        <p>Both are CLOB perpetual DEXs with non-custodial fund security and no per-trade gas costs. Hyperliquid runs on its own HyperEVM chain with extremely fast execution and a rapidly growing ecosystem — it became the dominant perp DEX by volume through 2025. Apex runs on StarkEx — Ethereum-secured with mathematical validity proofs, a more established security model. Apex's Bybit-affiliated team brings professional market-making relationships and liquidity depth. Compare current liquidity depth on your target pairs before committing to either platform.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-button" aria-expanded="false" aria-controls="f9" id="b9">
+        <h3>What happens to my funds if Apex Exchange shuts down?</h3><span class="faq-plus">+</span>
+      </button>
+      <div id="f9" class="faq-content" role="region" aria-labelledby="b9">
+        <p>Because Apex uses StarkEx, your funds are secured by Ethereum L1, not by Apex's solvency. If Apex goes dark: (1) trigger a forced withdrawal request directly on the Ethereum StarkEx contract; (2) if Apex doesn't process it within the challenge window (typically ~7 days), the system enters escape hatch mode; (3) in escape hatch mode, all users withdraw directly from L1, bypassing Apex entirely. This is the critical distinction from custodial CEXs — Apex users have a guaranteed technical fund recovery path that requires no trust in the operator's continued existence.</p>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="container" role="contentinfo" style="padding:2.5rem 0; border-top:1px solid var(--line); margin-top:2rem">
+  <p style="color:var(--dim); font-size:.93rem">© 2026 Apex Exchange Guide. Educational content with a security-first operational focus. Not financial advice. Perpetual futures trading carries significant risk of loss.</p>
+</footer>
+
+<script>
+  document.querySelectorAll('.faq-button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const isOpen = btn.getAttribute('aria-expanded') === 'true';
+      document.querySelectorAll('.faq-button').forEach(b => {
+        b.setAttribute('aria-expanded', 'false');
+        const c = document.getElementById(b.getAttribute('aria-controls'));
+        c.classList.remove('open'); c.style.maxHeight = '0';
+      });
+      if (!isOpen) {
+        btn.setAttribute('aria-expanded', 'true');
+        const content = document.getElementById(btn.getAttribute('aria-controls'));
+        content.classList.add('open');
+        content.style.maxHeight = content.scrollHeight + 'px';
+      }
+    });
+  });
+</script>
+</body>
+</html>
